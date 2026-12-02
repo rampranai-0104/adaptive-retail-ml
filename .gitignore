@@ -1,0 +1,13 @@
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+models/*
+!models/.gitkeep
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+mlruns/
+.env
