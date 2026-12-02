@@ -29,6 +29,7 @@ databricks-sdk==0.171.0
 debugpy==1.8.22
 defusedxml==0.7.1
 docker==7.2.0
+et_xmlfile==2.0.0
 executing==2.3.0
 fastapi==0.165.0
 fastjsonschema==2.22.3
@@ -98,6 +99,7 @@ notebook==7.6.5
 notebook_shim==0.2.4
 numpy==2.5.5
 nvidia-nccl-cu13==2.32.7
+openpyxl==3.1.5
 opentelemetry-api==1.45.3
 opentelemetry-proto==1.45.3
 opentelemetry-sdk==1.45.3
