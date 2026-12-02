@@ -1,1 +1,5 @@
-# paths, cutoff dates, seeds, thresholds
+data_raw_path: data/raw/Online Retail.xlsx
+data_start: "2010-12-01 08:26:00"
+data_end: "2011-12-09 12:50:00"
+non_product_codes: [POST, DOT, C2, M, D, B, "BANK CHARGES", AMAZONFEE, CRUK]
+non_product_prefixes: [gift_]
