@@ -1,5 +1,15 @@
 data_raw_path: data/raw/Online Retail.xlsx
 data_start: "2010-12-01 08:26:00"
 data_end: "2011-12-09 12:50:00"
+horizon_days: 30
+cutoffs:
+  train:
+    - "2011-05-09"
+    - "2011-06-09"
+    - "2011-07-09"
+  validation:
+    - "2011-08-09"
+  test:
+    - "2011-10-09"
 non_product_codes: [POST, DOT, C2, M, D, B, "BANK CHARGES", AMAZONFEE, CRUK]
 non_product_prefixes: [gift_]
