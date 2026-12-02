@@ -120,3 +120,84 @@ def test_clean_does_not_mutate_input(raw_df: pd.DataFrame) -> None:
     original = raw_df.copy(deep=True)
     clean(raw_df)
     pd.testing.assert_frame_equal(raw_df, original)
+
+
+def test_gift_prefix_flagged() -> None:
+    synthetic = pd.DataFrame(
+        [
+            {
+                "InvoiceNo": "100",
+                "StockCode": "gift_0001_10",
+                "Description": "Gift voucher",
+                "Quantity": 1,
+                "InvoiceDate": pd.Timestamp("2011-01-01 10:00:00"),
+                "UnitPrice": 5.0,
+                "CustomerID": 1.0,
+                "Country": "United Kingdom",
+            },
+            {
+                "InvoiceNo": "101",
+                "StockCode": "22139",
+                "Description": "Traditional alphabet",
+                "Quantity": 1,
+                "InvoiceDate": pd.Timestamp("2011-01-01 11:00:00"),
+                "UnitPrice": 2.0,
+                "CustomerID": 1.0,
+                "Country": "United Kingdom",
+            },
+        ]
+    )
+    transactions, _ = clean(synthetic)
+    gift_row = transactions.loc[transactions["StockCode"] == "gift_0001_10"].iloc[0]
+    product_row = transactions.loc[transactions["StockCode"] == "22139"].iloc[0]
+    assert gift_row["is_non_product"]
+    assert not product_row["is_non_product"]
+
+
+def test_cancellation_never_paid() -> None:
+    synthetic = pd.DataFrame(
+        [
+            {
+                "InvoiceNo": "C123",
+                "StockCode": "22139",
+                "Description": "Traditional alphabet",
+                "Quantity": -1,
+                "InvoiceDate": pd.Timestamp("2011-01-01 10:00:00"),
+                "UnitPrice": 2.0,
+                "CustomerID": 1.0,
+                "Country": "United Kingdom",
+            },
+            {
+                "InvoiceNo": "123",
+                "StockCode": "22139",
+                "Description": "Traditional alphabet",
+                "Quantity": 1,
+                "InvoiceDate": pd.Timestamp("2011-01-01 10:00:00"),
+                "UnitPrice": 2.0,
+                "CustomerID": 1.0,
+                "Country": "United Kingdom",
+            },
+        ]
+    )
+    transactions, _ = clean(synthetic)
+    cancellation = transactions.loc[transactions["InvoiceNo"] == "C123"].iloc[0]
+    purchase = transactions.loc[transactions["InvoiceNo"] == "123"].iloc[0]
+    assert not cancellation["is_paid_purchase"]
+    assert purchase["is_paid_purchase"]
+
+
+def test_clean_empty_frame(raw_df: pd.DataFrame) -> None:
+    empty_frame = raw_df.head(0).copy()
+    transactions, adjustments = clean(empty_frame)
+    assert isinstance(transactions, pd.DataFrame)
+    assert isinstance(adjustments, pd.DataFrame)
+    assert transactions.empty
+    assert adjustments.empty
+
+
+def test_transactions_plus_adjustments_equals_dedup_on_real_data(
+    raw_df: pd.DataFrame,
+    cleaning_result: tuple[pd.DataFrame, pd.DataFrame],
+) -> None:
+    transactions, adjustments = cleaning_result
+    assert len(transactions) + len(adjustments) == 536_641
