@@ -50,3 +50,6 @@ Placeholder.
 
 ## How to run
 Placeholder.
+
+## Phase 4 model notes
+Scores from the balanced logistic model are rankings, not calibrated probabilities. On validation, predicted probabilities overstate observed repeat rates in the middle bands (for example, 0.65 predicted against 0.31 observed in the 0.6 to 0.7 band). Thresholds are chosen by minimising validation cost at the stated cost ratio; the analytic threshold c_fp/(c_fp+c_fn) assumes calibrated probabilities and is reported for comparison only. Validation-based threshold selection is optimistic for the reported validation metrics. The test split has not been used for any model choice.

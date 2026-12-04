@@ -49,6 +49,12 @@ def build_pipeline(
             max_iter=1000,
             random_state=seed,
         )
+    elif model_name == "logistic_unweighted":
+        estimator = LogisticRegression(
+            class_weight=None,
+            max_iter=1000,
+            random_state=seed,
+        )
     else:
         raise ValueError(f"Unsupported model_name: {model_name!r}")
 
