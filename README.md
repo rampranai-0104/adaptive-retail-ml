@@ -53,3 +53,55 @@ Placeholder.
 
 ## Phase 4 model notes
 Scores from the balanced logistic model are rankings, not calibrated probabilities. On validation, predicted probabilities overstate observed repeat rates in the middle bands (for example, 0.65 predicted against 0.31 observed in the 0.6 to 0.7 band). Thresholds are chosen by minimising validation cost at the stated cost ratio; the analytic threshold c_fp/(c_fp+c_fn) assumes calibrated probabilities and is reported for comparison only. Validation-based threshold selection is optimistic for the reported validation metrics. The test split has not been used for any model choice.
+
+## Phase 4 results
+
+### Validation candidate comparison
+
+| Candidate | PR-AUC | ROC-AUC | ECE | Brier | Threshold (5:1) | Cost (5:1) | Cost (2:1) | Cost (10:1) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| soft_voting_raw | 0.576258 | 0.764074 | 0.028830 | 0.143935 | 0.18 | 1876.0 | 1057.0 | 2299.0 |
+| extra_trees_tuned_raw | 0.575757 | 0.770710 | 0.039897 | 0.144459 | 0.20 | 1796.0 | 1062.0 | 2245.0 |
+| random_forest_tuned_raw | 0.575330 | 0.763397 | 0.030830 | 0.144457 | 0.24 | 1863.0 | 1062.0 | 2316.0 |
+| random_forest_raw | 0.574878 | 0.760706 | 0.029219 | 0.144638 | 0.21 | 1859.0 | 1065.0 | 2296.0 |
+| extra_trees_raw | 0.573747 | 0.770745 | 0.047843 | 0.145634 | 0.19 | 1808.0 | 1063.0 | 2223.0 |
+| unweighted_raw | 0.566930 | 0.762134 | 0.031723 | 0.146038 | 0.17 | 1875.0 | 1078.0 | 2270.0 |
+| xgboost_raw | 0.564837 | 0.752590 | 0.021684 | 0.145889 | 0.20 | 1921.0 | 1066.0 | 2380.0 |
+| soft_voting_isotonic | 0.559932 | 0.763389 | 0.028479 | 0.144534 | 0.18 | 1870.0 | 1056.0 | 2288.0 |
+| random_forest_isotonic | 0.555123 | 0.759251 | 0.031387 | 0.145109 | 0.18 | 1877.0 | 1069.0 | 2429.0 |
+| extra_trees_isotonic | 0.551789 | 0.766533 | 0.040319 | 0.144997 | 0.19 | 1854.0 | 1066.0 | 2295.0 |
+| adaboost_raw | 0.548209 | 0.755967 | 0.121046 | 0.163099 | 0.29 | 1867.0 | 1090.0 | 2314.0 |
+| xgboost_isotonic | 0.544094 | 0.751206 | 0.026264 | 0.146147 | 0.18 | 1941.0 | 1069.0 | 2428.0 |
+| adaboost_isotonic | 0.531024 | 0.754499 | 0.011822 | 0.147563 | 0.15 | 1864.0 | 1085.0 | 2293.0 |
+
+### Selection rule and outcome
+- Calibration gate (`ECE <= 0.05` on validation): all candidates except `adaboost_raw` (`0.121046`) passed.
+- Reference model B: `unweighted_raw` (`logistic_unweighted`, raw, `PR-AUC = 0.566930`).
+- Best passing candidate C excluding B: `soft_voting_raw` (`PR-AUC = 0.576258`, `ECE = 0.028830`).
+- Rule check: `PR-AUC(C) - PR-AUC(B) = 0.576258 - 0.566930 = 0.009328 <= 0.01`, so `unweighted_raw` is selected with frozen validation threshold `0.17` (analytic threshold `1/6 = 0.166667`).
+- Note: the earlier pre-registered calibration comparison rule selected `unweighted_isotonic` (lowest ECE within `0.02` PR-AUC of the best candidate); the final Phase 4 choice follows this new selection rule (`unweighted_raw`).
+
+### Test result for selected candidate (`unweighted_raw`, threshold `0.17`)
+
+| Metric | Validation | Test |
+|---|---:|---:|
+| PR-AUC | 0.566930 | 0.566832 |
+| ROC-AUC | 0.762134 | 0.724736 |
+| ECE | 0.031723 | 0.040286 |
+| Brier | 0.146038 | 0.173136 |
+| Precision | 0.346240 | 0.390057 |
+| Recall | 0.812912 | 0.771996 |
+| F1 | 0.485636 | 0.518260 |
+| True Negative | 1273 | 1370 |
+| False Positive | 1165 | 1276 |
+| False Negative | 142 | 241 |
+| True Positive | 617 | 816 |
+| Positive Rate | 0.237410 | 0.285444 |
+| Cost (5:1) | 1875.0 | 2481.0 |
+
+### Phase 4 limitations
+- Validation was used for tuning (top-two selection), model choice, and threshold selection, so validation numbers are optimistic.
+- Leave-one-cutoff-out calibration has a small look-ahead for the earliest fold (fitted on later train cutoffs).
+- The 5:1 cost ratio is an assumption.
+- Stacking is not implemented in this phase.
+- The final model is fitted on the train split only.
