@@ -1,0 +1,63 @@
+{
+  "selected_candidate": "unweighted_raw",
+  "base_model": "logistic_unweighted",
+  "calibration": "none",
+  "params": {},
+  "threshold": 0.17,
+  "analytic_threshold": 0.16666666666666666,
+  "validation_metrics": {
+    "pr_auc": 0.5669301944621763,
+    "roc_auc": 0.7621335875428681,
+    "ece": 0.031723228029454285,
+    "brier": 0.14603779469038164,
+    "threshold": 0.17,
+    "validation_cost": 1875.0,
+    "cost_2": 1078.0,
+    "cost_10": 2270.0
+  },
+  "reference_b": {
+    "candidate": "unweighted_raw",
+    "validation_metrics": {
+      "pr_auc": 0.5669301944621763,
+      "roc_auc": 0.7621335875428681,
+      "ece": 0.031723228029454285,
+      "brier": 0.14603779469038164,
+      "threshold": 0.17,
+      "validation_cost": 1875.0,
+      "cost_2": 1078.0,
+      "cost_10": 2270.0
+    }
+  },
+  "top_two_tuned": [
+    {
+      "model_name": "random_forest",
+      "candidate": "random_forest_tuned_raw",
+      "best_params": {
+        "classifier__n_estimators": 200,
+        "classifier__min_samples_leaf": 50,
+        "classifier__max_features": 0.5
+      },
+      "best_cv_score": 0.5888141841722799
+    },
+    {
+      "model_name": "extra_trees",
+      "candidate": "extra_trees_tuned_raw",
+      "best_params": {
+        "classifier__n_estimators": 200,
+        "classifier__min_samples_leaf": 10,
+        "classifier__max_features": "sqrt"
+      },
+      "best_cv_score": 0.5916608936520377
+    }
+  ],
+  "rule_outcome": {
+    "ece_gate": 0.05,
+    "best_candidate_excluding_b": "soft_voting_raw",
+    "best_c_pr_auc": 0.5762581982413091,
+    "reference_b_pr_auc": 0.5669301944621763,
+    "pr_auc_diff": 0.009328003779132787,
+    "required_margin": 0.01,
+    "selected_over_b": false
+  },
+  "timestamp_utc": "2026-12-04T06:09:25.614117+00:00"
+}
