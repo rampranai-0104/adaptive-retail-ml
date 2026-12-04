@@ -1,0 +1,12 @@
+.venv/
+.git/
+__pycache__/
+.ipynb_checkpoints/
+mlruns/
+/data/
+/models/
+graphify-out/
+*.xlsx
+*.csv
+*.parquet
+*.db
