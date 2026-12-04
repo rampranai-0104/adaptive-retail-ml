@@ -13,3 +13,11 @@ cutoffs:
     - "2011-10-09"
 non_product_codes: [POST, DOT, C2, M, D, B, "BANK CHARGES", AMAZONFEE, CRUK]
 non_product_prefixes: [gift_]
+supervised:
+  cost_false_negative: 5
+  cost_false_positive: 1
+  random_seed: 42
+  mlflow_tracking_uri: "sqlite:///mlruns/mlflow.db"
+  mlflow_experiment: "phase4_supervised"
+  log_transform_columns: [monetary, frequency, distinct_products, return_count]
+  sensitivity_cost_ratios: [2, 5, 10]
