@@ -1,7 +1,9 @@
 """Classification metrics, cost-aware threshold selection, and calibration."""
 
 from collections.abc import Iterable
+from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from numpy.typing import ArrayLike
@@ -122,3 +124,17 @@ def calibration_table(
         )
 
     return pd.DataFrame(rows)
+
+
+def calibration_table_for_saved_model(
+    model_path: str | Path,
+    panel_df: pd.DataFrame,
+    n_bins: int = 10,
+) -> pd.DataFrame:
+    """Score a saved pipeline on panel_df without retraining and return calibration_table."""
+    model = joblib.load(model_path)
+    excluded = {"CustomerID", "cutoff", "label"}
+    feature_columns = [col for col in panel_df.columns if col not in excluded]
+    y_score = model.predict_proba(panel_df[feature_columns])[:, 1]
+    y_true = panel_df["label"].to_numpy(dtype=int)
+    return calibration_table(y_true=y_true, y_score=y_score, n_bins=n_bins)
