@@ -21,3 +21,26 @@ supervised:
   mlflow_experiment: "phase4_supervised"
   log_transform_columns: [monetary, frequency, distinct_products, return_count]
   sensitivity_cost_ratios: [2, 5, 10]
+rl:
+  rl_train_start: "2010-12-01"
+  rl_train_end: "2011-07-31"
+  rl_validation_start: "2011-08-01"
+  rl_validation_end: "2011-09-30"
+  rl_holdout_start: "2011-10-01"
+  rl_holdout_end: "2011-12-09"
+  lead_time_days: 2
+  episode_days: 90
+  episode_stride_days: 7
+  # Assumed daily holding cost rate per unit_cost per unit of end-of-day stock (not measured)
+  holding_rate: 0.02
+  # Assumed stockout penalty multiplier applied to unit price * unmet demand (not measured)
+  stockout_multiplier: 1.0
+  # Assumed unit procurement cost factor relative to median training unit price (not measured)
+  unit_cost_factor: 0.6
+  gamma_grid: [0.9, 0.95, 0.99]
+  alpha_grid: [0.05, 0.1, 0.2]
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_fraction: 0.6
+  seeds: [1, 2, 3, 4, 5]
+  min_sales_day_share: 0.6
