@@ -25,6 +25,8 @@ Measured after deduplication: 2,843 rows match the exact codes and 34 match the 
 
 Note: Row 502122 (12,540 units at price 0) is the example for rule 4.
 
+Data reconciliation: the transactions count and the adjustments count sum to the deduplicated total: 535305 + 1336 = 536641.
+
 ## Time design
 | Decision | Answer |
 |---|---|
@@ -50,6 +52,15 @@ Placeholder.
 
 ## How to run
 Placeholder.
+
+### Jupyter kernel
+The notebooks use a kernel named `adaptive-retail-ml`, installed with:
+
+```bash
+python3 -m ipykernel install --user --name adaptive-retail-ml --display-name "adaptive-retail-ml (.venv)"
+```
+
+The kernel is registered in the user's Jupyter directory and must be reinstalled on another machine.
 
 ## Phase 4 model notes
 Scores from the balanced logistic model are rankings, not calibrated probabilities. On validation, predicted probabilities overstate observed repeat rates in the middle bands (for example, 0.65 predicted against 0.31 observed in the 0.6 to 0.7 band). Thresholds are chosen by minimising validation cost at the stated cost ratio; the analytic threshold c_fp/(c_fp+c_fn) assumes calibrated probabilities and is reported for comparison only. Validation-based threshold selection is optimistic for the reported validation metrics. The test split has not been used for any model choice.
@@ -105,3 +116,6 @@ Scores from the balanced logistic model are rankings, not calibrated probabiliti
 - The 5:1 cost ratio is an assumption.
 - Stacking is not implemented in this phase.
 - The final model is fitted on the train split only.
+
+### Reliability diagram provenance
+This reliability diagram is regenerated from the saved logistic_unweighted pipeline (models/final_model.joblib) on validation rows. The Phase 4 MLflow run unweighted_raw did not log a calibration artifact. The regenerated metrics match the logged validation metrics to 1e-6, verified in Step 1 of this check.
