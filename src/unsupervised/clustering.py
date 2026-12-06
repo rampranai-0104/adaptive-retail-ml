@@ -36,6 +36,16 @@ def prepare_segmentation_matrix(
     return matrix, customer_ids, scaler
 
 
+def transform_segmentation_matrix(
+    customer_features: pd.DataFrame,
+    scaler: StandardScaler,
+) -> np.ndarray:
+    """Apply log1p and an already-fitted segmentation scaler without refitting."""
+    raw = customer_features[SEGMENTATION_FEATURES].to_numpy(dtype=float)
+    logged = np.log1p(raw)
+    return scaler.transform(logged)
+
+
 def _fit_kmeans(X: np.ndarray, k: int, seed: int) -> KMeans:
     model = KMeans(n_clusters=k, n_init=10, random_state=seed)
     model.fit(X)

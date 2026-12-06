@@ -128,3 +128,6 @@ This reliability diagram is regenerated from the saved logistic_unweighted pipel
 - Validation tuning optimism: the chosen settings (q_learning alpha 0.2, gamma 0.9; sarsa alpha 0.2, gamma 0.9) have a standard deviation of roughly 3,000 across seeds and are not clearly better than their neighbours in the grid; selection among 18 noisy settings is optimistic, while the holdout was evaluated once with the frozen policy and not tuned.
 - Holdout demand shift: higher holdout demand moves random reward from -637 on validation to -1,957 on holdout and (s, S) to -8,380; absolute holdout rewards are not comparable across periods, only within-holdout comparisons are meaningful.
 - Validation benchmark caveat: the random policy is the best policy on validation, so the (s, S) rule is not a strong benchmark on this demand path.
+
+## Phase 7: serving notes
+- The anomaly flag rate is fixed at 5% by the percentile threshold.

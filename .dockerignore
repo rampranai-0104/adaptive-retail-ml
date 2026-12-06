@@ -1,0 +1,15 @@
+.venv
+.git
+.github
+.pytest_cache
+.ruff_cache
+data/raw
+data/processed
+mlruns
+graphify-out
+notebooks
+reports
+tests
+__pycache__
+*.pyc
+.env
