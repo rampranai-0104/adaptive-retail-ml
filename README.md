@@ -119,3 +119,11 @@ Scores from the balanced logistic model are rankings, not calibrated probabiliti
 
 ### Reliability diagram provenance
 This reliability diagram is regenerated from the saved logistic_unweighted pipeline (models/final_model.joblib) on validation rows. The Phase 4 MLflow run unweighted_raw did not log a calibration artifact. The regenerated metrics match the logged validation metrics to 1e-6, verified in Step 1 of this check.
+
+## Phase 6: simulated inventory RL (limitations)
+- The learned policies (Q-learning and SARSA) did NOT beat the (s, S) baseline under any tested setting. This is the result, reported as observed.
+- The most likely cause is a training setup that is not yet adequate: 22 training episodes per learner, and a state that omits in-transit (pipeline) stock. These are candidate explanations, not tested conclusions.
+- This does not show that tabular reinforcement learning fails for inventory control. It shows that this simple version does not beat a hand-tuned heuristic on this product and these assumptions.
+- All results are simulated, on one historical demand path, with assumed costs (price, unit cost, holding rate, stockout multiplier, lead time).
+- Validation tuning optimism: the chosen settings (q_learning alpha 0.2, gamma 0.9; sarsa alpha 0.2, gamma 0.9) have a standard deviation of roughly 3,000 across seeds and are not clearly better than their neighbours in the grid; selection among 18 noisy settings is optimistic, while the holdout was evaluated once with the frozen policy and not tuned.
+- Holdout demand shift: the holdout period has higher demand than the training period (random policy moves from -637 on validation to -1,957 on holdout, and (s, S) from -2,829 to -8,380), so absolute holdout rewards are not comparable with training or validation rewards; only within-holdout comparisons across policies are meaningful, and even those reflect this single period.
