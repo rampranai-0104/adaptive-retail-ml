@@ -165,4 +165,4 @@ Evidence level: weak. The rule is chosen for transparency, not performance; it w
 - [Data drift report (2011-05-09 vs 2011-08-09)](reports/drift/drift_2011-05-09_vs_2011-08-09.html)
 - [Retraining policy](docs/RETRAINING_POLICY.md)
 
-The drift check compares two training-period snapshots; no production traffic has been monitored.
+The drift check compares two training-period snapshots; no production traffic has been monitored, and the retraining trigger is based on predicted-probability and positive-rate drift, with feature drift as a diagnostic.

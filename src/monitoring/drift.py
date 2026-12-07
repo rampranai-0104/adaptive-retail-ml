@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
@@ -19,9 +20,15 @@ from src.features.rfm import FEATURE_COLUMNS
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FEATURES: list[str] = list(FEATURE_COLUMNS)
+TIME_INDICATOR_FEATURES: list[str] = ["tenure_days"]
+DUPLICATE_GROUPS: list[list[str]] = [["return_count", "return_share"]]
 DISCLAIMER_TEXT = (
     "This compares two training-period snapshots of the panel. "
     "No production traffic has been monitored."
+)
+TRIGGER_NOTE_TEXT = (
+    "Tenure is a time indicator and is excluded from the trigger count. "
+    "return_count and return_share are counted once."
 )
 _EPSILON = 1e-6
 
@@ -167,17 +174,27 @@ def psi(
     return psi_val, False
 
 
+def _counts_toward_trigger(feature: str) -> bool:
+    if feature in TIME_INDICATOR_FEATURES:
+        return False
+    for group in DUPLICATE_GROUPS:
+        if feature in group[1:]:
+            return False
+    return True
+
+
 def summarise_drift(
     reference: pd.DataFrame,
     current: pd.DataFrame,
     alpha: float = 0.01,
     psi_threshold: float = 0.2,
-) -> tuple[pd.DataFrame, int]:
-    """Summarise KS test, PSI, NaN shares, and drift flags across features."""
+) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Summarise KS test, PSI, NaN shares, drift flags, and trigger counts."""
     ks_df = ks_test_per_feature(reference, current)
     psi_values: list[float] = []
     constant_flags: list[bool] = []
     drifted_flags: list[bool] = []
+    trigger_flags: list[bool] = []
 
     for row in ks_df.itertuples(index=False):
         psi_val, is_const = psi(reference[row.feature], current[row.feature])
@@ -185,11 +202,13 @@ def summarise_drift(
         psi_values.append(psi_val)
         constant_flags.append(is_const)
         drifted_flags.append(is_drifted)
+        trigger_flags.append(_counts_toward_trigger(str(row.feature)))
 
     summary = ks_df.copy()
     summary.insert(3, "psi", psi_values)
     summary.insert(4, "is_constant", constant_flags)
     summary["drifted"] = drifted_flags
+    summary["counts_toward_trigger"] = trigger_flags
     cols = [
         "feature",
         "ks_statistic",
@@ -199,9 +218,62 @@ def summarise_drift(
         "nan_share_reference",
         "nan_share_current",
         "drifted",
+        "counts_toward_trigger",
     ]
     summary = summary.loc[:, cols]
-    return summary, int(summary["drifted"].sum())
+
+    trigger_total = int(summary["counts_toward_trigger"].sum())
+    trigger_drifted = int(
+        (summary["drifted"] & summary["counts_toward_trigger"]).sum()
+    )
+    return summary, {
+        "trigger_features_drifted": trigger_drifted,
+        "trigger_features_total": trigger_total,
+    }
+
+
+def predicted_probability_drift(
+    reference_probs: pd.Series | np.ndarray | list[float],
+    current_probs: pd.Series | np.ndarray | list[float],
+) -> dict[str, float]:
+    """Compare predicted probability distributions with SciPy ks_2samp."""
+    ref_arr = np.asarray(reference_probs, dtype=float)
+    cur_arr = np.asarray(current_probs, dtype=float)
+    ref_valid = ref_arr[~np.isnan(ref_arr)]
+    cur_valid = cur_arr[~np.isnan(cur_arr)]
+    if len(ref_valid) == 0 or len(cur_valid) == 0:
+        raise ValueError("reference_probs and current_probs must contain non-null values")
+
+    res = stats.ks_2samp(ref_valid, cur_valid)
+    return {
+        "ks_statistic": float(res.statistic),
+        "ks_pvalue": float(res.pvalue),
+        "mean_difference": float(np.mean(cur_valid) - np.mean(ref_valid)),
+    }
+
+
+def positive_rate_drift(
+    reference_rate: float,
+    current_rate: float,
+    n_reference: int,
+    n_current: int,
+) -> dict[str, float]:
+    """Compute rate difference and two-proportion z statistic from summary inputs."""
+    if n_reference <= 0 or n_current <= 0:
+        raise ValueError("n_reference and n_current must be positive")
+    if not (0.0 <= reference_rate <= 1.0) or not (0.0 <= current_rate <= 1.0):
+        raise ValueError("Rates must lie in [0.0, 1.0]")
+
+    diff = float(reference_rate - current_rate)
+    pooled = (reference_rate * n_reference + current_rate * n_current) / (
+        n_reference + n_current
+    )
+    se = math.sqrt(pooled * (1.0 - pooled) * (1.0 / n_reference + 1.0 / n_current))
+    z_stat = 0.0 if se == 0.0 else float(diff / se)
+    return {
+        "rate_difference": diff,
+        "z_statistic": z_stat,
+    }
 
 
 def write_drift_report(
@@ -216,12 +288,31 @@ def write_drift_report(
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    drifted_count = int(summary["drifted"].sum()) if not summary.empty else 0
+    has_trigger_col = "counts_toward_trigger" in summary.columns
+    if summary.empty:
+        drifted_count = 0
+        trigger_drifted = 0
+        trigger_total = 0
+    else:
+        drifted_count = int(summary["drifted"].sum())
+        if has_trigger_col:
+            trigger_total = int(summary["counts_toward_trigger"].sum())
+            trigger_drifted = int(
+                (summary["drifted"] & summary["counts_toward_trigger"]).sum()
+            )
+        else:
+            trigger_total = len(summary)
+            trigger_drifted = drifted_count
     total_features = len(summary)
 
     rows_html = []
     for row in summary.itertuples(index=False):
         ks_stat_str = f"{row.ks_statistic:.4f}" if pd.notna(row.ks_statistic) else "NaN"
+        counts_flag = (
+            bool(row.counts_toward_trigger)
+            if has_trigger_col
+            else _counts_toward_trigger(str(row.feature))
+        )
         rows_html.append(
             "<tr>"
             f"<td>{html.escape(str(row.feature))}</td>"
@@ -232,6 +323,7 @@ def write_drift_report(
             f"<td>{row.nan_share_reference:.4f}</td>"
             f"<td>{row.nan_share_current:.4f}</td>"
             f"<td>{html.escape(str(bool(row.drifted)))}</td>"
+            f"<td>{html.escape(str(counts_flag))}</td>"
             "</tr>"
         )
 
@@ -259,11 +351,13 @@ def write_drift_report(
 <body>
   <h1>Feature Data Drift Report</h1>
   <p class="disclaimer">{html.escape(DISCLAIMER_TEXT)}</p>
+  <p>{html.escape(TRIGGER_NOTE_TEXT)}</p>
   <div class="meta">
     <p><strong>Reference cutoff:</strong> {ref_cutoff} (rows: {ref_rows})</p>
     <p><strong>Current cutoff:</strong> {cur_cutoff} (rows: {cur_rows})</p>
     <p><strong>Thresholds:</strong> KS alpha = {alpha}, PSI threshold = {psi_threshold}</p>
-    <p><strong>Drifted features:</strong> {drifted_count} / {total_features}</p>
+    <p><strong>Trigger features drifted:</strong> {trigger_drifted} / {trigger_total}</p>
+    <p><strong>All features drifted (diagnostic total):</strong> {drifted_count} / {total_features}</p>
   </div>
   <table>
     <thead>
@@ -276,6 +370,7 @@ def write_drift_report(
         <th>nan_share_reference</th>
         <th>nan_share_current</th>
         <th>drifted</th>
+        <th>counts_toward_trigger</th>
       </tr>
     </thead>
     <tbody>
@@ -300,13 +395,31 @@ def write_drift_summary_json(
     """Serialize drift summary table and metadata to JSON."""
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
+    has_trigger_col = "counts_toward_trigger" in summary.columns
+    if summary.empty:
+        drifted_count = 0
+        trigger_drifted = 0
+        trigger_total = 0
+    else:
+        drifted_count = int(summary["drifted"].sum())
+        if has_trigger_col:
+            trigger_total = int(summary["counts_toward_trigger"].sum())
+            trigger_drifted = int(
+                (summary["drifted"] & summary["counts_toward_trigger"]).sum()
+            )
+        else:
+            trigger_total = len(summary)
+            trigger_drifted = drifted_count
     payload = {
         "disclaimer": DISCLAIMER_TEXT,
+        "trigger_note": TRIGGER_NOTE_TEXT,
         "reference": dict(reference_meta),
         "current": dict(current_meta),
         "thresholds": {"alpha": alpha, "psi_threshold": psi_threshold},
         "total_features": len(summary),
-        "drifted_count": int(summary["drifted"].sum()) if not summary.empty else 0,
+        "drifted_count": drifted_count,
+        "trigger_features_drifted": trigger_drifted,
+        "trigger_features_total": trigger_total,
         "features": summary.to_dict(orient="records"),
     }
     out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
