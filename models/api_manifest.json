@@ -1,0 +1,88 @@
+{
+  "anomaly_percentile": 95,
+  "anomaly_threshold": 0.5433377936219871,
+  "artifact_provenance": {
+    "final_model.joblib": {
+      "exported_at_commit": "7be2399a5252c17c914c43ec881ff79a3e21368f",
+      "sha256": "ef3cabd7d9e7156cd8fd3aecaa7f2058891096069edcb9991b3035696d24d415",
+      "source_commit": "4ecaa9181e729252cb1ba58f3bc7e6310c57179c"
+    },
+    "isolation_forest.joblib": {
+      "exported_at_commit": "7be2399a5252c17c914c43ec881ff79a3e21368f",
+      "sha256": "2084e74ce65aac7b67c17ff79f3bb23e03e6ab7ee445d1320e34e1119d58be3a",
+      "source_commit": "03cecb14b56783535563cb29783f0a2d478abc3e"
+    },
+    "segmentation_kmeans.joblib": {
+      "exported_at_commit": "7be2399a5252c17c914c43ec881ff79a3e21368f",
+      "sha256": "c3ea915d0ca6bceedc758c1185db696d7cc662ae47ddcb8113e4834d8e2d003a",
+      "source_commit": "03cecb14b56783535563cb29783f0a2d478abc3e"
+    },
+    "segmentation_scaler.joblib": {
+      "exported_at_commit": "7be2399a5252c17c914c43ec881ff79a3e21368f",
+      "sha256": "0dfe42a22c020444df63ca4394c620ab10d5a701e3fe5d5fcac910e3ff301fff",
+      "source_commit": "03cecb14b56783535563cb29783f0a2d478abc3e"
+    }
+  },
+  "artifacts": {
+    "final_model.joblib": "ef3cabd7d9e7156cd8fd3aecaa7f2058891096069edcb9991b3035696d24d415",
+    "isolation_forest.joblib": "2084e74ce65aac7b67c17ff79f3bb23e03e6ab7ee445d1320e34e1119d58be3a",
+    "segmentation_kmeans.joblib": "c3ea915d0ca6bceedc758c1185db696d7cc662ae47ddcb8113e4834d8e2d003a",
+    "segmentation_scaler.joblib": "0dfe42a22c020444df63ca4394c620ab10d5a701e3fe5d5fcac910e3ff301fff"
+  },
+  "base_model": "logistic_unweighted",
+  "classification_threshold": 0.17,
+  "commit": "7be2399a5252c17c914c43ec881ff79a3e21368f",
+  "features": {
+    "anomaly": [
+      "recency_days",
+      "frequency",
+      "monetary",
+      "avg_order_value",
+      "avg_items_per_order",
+      "distinct_products",
+      "tenure_days",
+      "avg_days_between_purchases",
+      "return_count",
+      "return_share"
+    ],
+    "segmentation": [
+      "recency_days",
+      "frequency",
+      "monetary",
+      "avg_order_value",
+      "distinct_products"
+    ],
+    "supervised": [
+      "recency_days",
+      "frequency",
+      "monetary",
+      "avg_order_value",
+      "avg_items_per_order",
+      "distinct_products",
+      "tenure_days",
+      "avg_days_between_purchases",
+      "return_count",
+      "return_share"
+    ]
+  },
+  "kmeans_label_map": {
+    "0": 0,
+    "1": 1
+  },
+  "processed_commit": "03cecb14b56783535563cb29783f0a2d478abc3e",
+  "reference_cutoff": "2011-08-09",
+  "reference_population_size": 3197,
+  "reorder": {
+    "S": 593,
+    "lead_time_days": 2,
+    "policy": "sS_baseline",
+    "product": "85099B",
+    "s": 270
+  },
+  "segment_names": {
+    "0": "Single-Order / Lower-Spend Buyers",
+    "1": "Recent High-Value Repeat Buyers"
+  },
+  "selected_model": "unweighted_raw",
+  "timestamp_utc": "2026-12-06T06:06:59.339724+00:00"
+}

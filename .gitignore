@@ -4,6 +4,11 @@ data/processed/*
 !data/processed/.gitkeep
 models/*
 !models/.gitkeep
+!models/final_model.joblib
+!models/isolation_forest.joblib
+!models/segmentation_kmeans.joblib
+!models/segmentation_scaler.joblib
+!models/api_manifest.json
 .venv/
 venv/
 __pycache__/
