@@ -166,3 +166,13 @@ Evidence level: weak. The rule is chosen for transparency, not performance; it w
 - [Retraining policy](docs/RETRAINING_POLICY.md)
 
 The drift check compares two training-period snapshots; no production traffic has been monitored, and the retraining trigger is based on predicted-probability and positive-rate drift, with feature drift as a diagnostic.
+
+## Dashboard
+The Streamlit dashboard (`dashboard/app.py`) calls the live API at https://adaptive-retail-ml.onrender.com and reads stored reports only.
+
+Run locally:
+```bash
+API_URL=http://127.0.0.1:8000 streamlit run dashboard/app.py
+```
+
+Caution: Enter on-hand stock only.
