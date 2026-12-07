@@ -160,3 +160,9 @@ Evidence level: weak. The rule is chosen for transparency, not performance; it w
 
 ## Phase 7: serving notes
 - The anomaly flag rate is fixed at 5% by the percentile threshold. The flag rate is a property of the threshold, not of the data.
+
+## Monitoring and retraining
+- [Data drift report (2011-05-09 vs 2011-08-09)](reports/drift/drift_2011-05-09_vs_2011-08-09.html)
+- [Retraining policy](docs/RETRAINING_POLICY.md)
+
+The drift check compares two training-period snapshots; no production traffic has been monitored.

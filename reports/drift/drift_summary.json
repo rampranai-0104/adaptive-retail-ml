@@ -1,0 +1,119 @@
+{
+  "disclaimer": "This compares two training-period snapshots of the panel. No production traffic has been monitored.",
+  "reference": {
+    "cutoff": "2011-08-09",
+    "rows": 3197
+  },
+  "current": {
+    "cutoff": "2011-05-09",
+    "rows": 2509
+  },
+  "thresholds": {
+    "alpha": 0.01,
+    "psi_threshold": 0.2
+  },
+  "total_features": 10,
+  "drifted_count": 6,
+  "features": [
+    {
+      "feature": "recency_days",
+      "ks_statistic": 0.17328745699092896,
+      "ks_pvalue": 2.448123139568833e-37,
+      "psi": 1.2385239007551687,
+      "is_constant": false,
+      "nan_share_reference": 0.0,
+      "nan_share_current": 0.0,
+      "drifted": true
+    },
+    {
+      "feature": "frequency",
+      "ks_statistic": 0.10791167436889387,
+      "ks_pvalue": 1.038178695809377e-14,
+      "psi": 0.065061125284896,
+      "is_constant": false,
+      "nan_share_reference": 0.0,
+      "nan_share_current": 0.0,
+      "drifted": true
+    },
+    {
+      "feature": "monetary",
+      "ks_statistic": 0.07690437664944205,
+      "ks_pvalue": 1.1081481346540197e-07,
+      "psi": 0.03303008472396557,
+      "is_constant": false,
+      "nan_share_reference": 0.0,
+      "nan_share_current": 0.0,
+      "drifted": true
+    },
+    {
+      "feature": "avg_order_value",
+      "ks_statistic": 0.014856245386486666,
+      "ks_pvalue": 0.909462041554102,
+      "psi": 0.001761836258751216,
+      "is_constant": false,
+      "nan_share_reference": 0.0,
+      "nan_share_current": 0.0,
+      "drifted": false
+    },
+    {
+      "feature": "avg_items_per_order",
+      "ks_statistic": 0.016989198597280042,
+      "ks_pvalue": 0.8032138430180235,
+      "psi": 0.002052039320254982,
+      "is_constant": false,
+      "nan_share_reference": 0.0,
+      "nan_share_current": 0.0,
+      "drifted": false
+    },
+    {
+      "feature": "distinct_products",
+      "ks_statistic": 0.06765085791245351,
+      "ks_pvalue": 4.830589593848195e-06,
+      "psi": 0.026743984221937377,
+      "is_constant": false,
+      "nan_share_reference": 0.0,
+      "nan_share_current": 0.0,
+      "drifted": true
+    },
+    {
+      "feature": "tenure_days",
+      "ks_statistic": 0.5389427588364091,
+      "ks_pvalue": 1.675e-321,
+      "psi": 6.219946121158912,
+      "is_constant": false,
+      "nan_share_reference": 0.0,
+      "nan_share_current": 0.0,
+      "drifted": true
+    },
+    {
+      "feature": "avg_days_between_purchases",
+      "ks_statistic": 0.17443998871051547,
+      "ks_pvalue": 8.205558792021771e-19,
+      "psi": 0.16653084811066865,
+      "is_constant": false,
+      "nan_share_reference": 0.4429152330309665,
+      "nan_share_current": 0.5512156237544839,
+      "drifted": true
+    },
+    {
+      "feature": "return_count",
+      "ks_statistic": 0.039205622349470004,
+      "ks_pvalue": 0.02565944299954814,
+      "psi": 0.009754640275516308,
+      "is_constant": false,
+      "nan_share_reference": 0.0,
+      "nan_share_current": 0.0,
+      "drifted": false
+    },
+    {
+      "feature": "return_share",
+      "ks_statistic": 0.039205622349470004,
+      "ks_pvalue": 0.02565944299954814,
+      "psi": 0.010007395053110713,
+      "is_constant": false,
+      "nan_share_reference": 0.0,
+      "nan_share_current": 0.0,
+      "drifted": false
+    }
+  ]
+}
