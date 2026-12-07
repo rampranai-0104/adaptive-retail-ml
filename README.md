@@ -20,6 +20,8 @@ curl -X POST https://adaptive-retail-ml.onrender.com/reorder-recommendation \
   -d '{"on_hand_stock": 100}'
 ```
 
+Caution: the request field is on-hand stock. Do not send stock with outstanding orders, because the rule assumes zero in-transit stock and will recommend a duplicate order. The rule also assumes a 2-day lead time.
+
 ## Dataset
 Placeholder.
 
