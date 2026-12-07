@@ -54,11 +54,11 @@ class AnomalyRequest(BaseModel):
 
 
 class ReorderRequest(BaseModel):
-    """Current stock input for baseline (s, S) reorder recommendation."""
+    """On-hand stock. The rule assumes zero in-transit stock; do not send outstanding orders here."""
 
     model_config = ConfigDict(extra="forbid")
 
-    stock: NonNegFinite
+    on_hand_stock: NonNegFinite
 
 
 class HealthResponse(BaseModel):

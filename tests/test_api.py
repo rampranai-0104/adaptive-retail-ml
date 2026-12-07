@@ -17,7 +17,10 @@ from src.data.io import write_processed
 from src.features.rfm import FEATURE_COLUMNS
 from src.rl.baselines import sS_policy
 from src.supervised.models import build_pipeline
-from src.unsupervised.clustering import SEGMENTATION_FEATURES, transform_segmentation_matrix
+from src.unsupervised.clustering import (
+    SEGMENTATION_FEATURES,
+    transform_segmentation_matrix,
+)
 
 
 def _synthetic_transactions() -> pd.DataFrame:
@@ -277,9 +280,11 @@ def test_reorder_matches_sS_policy(synthetic_models_dir: Path) -> None:
     policy_fn = sS_policy(s_val, S_val)
 
     with TestClient(create_app(synthetic_models_dir)) as client:
-        for stock in (s_val - 50, s_val, s_val + 1):
-            expected_qty = int(policy_fn(SimpleNamespace(stock=stock, pipeline=[])))
-            resp = client.post("/reorder-recommendation", json={"stock": stock})
+        for on_hand_stock in (s_val - 50, s_val, s_val + 1):
+            expected_qty = int(policy_fn(SimpleNamespace(stock=on_hand_stock, pipeline=[])))
+            resp = client.post(
+                "/reorder-recommendation", json={"on_hand_stock": on_hand_stock}
+            )
             assert resp.status_code == 200
             body = resp.json()
             assert body["order_quantity"] == expected_qty
@@ -291,9 +296,9 @@ def test_reorder_matches_sS_policy(synthetic_models_dir: Path) -> None:
             assert "lead time" in body["note"].lower()
 
 
-def test_reorder_negative_stock_422(synthetic_models_dir: Path) -> None:
+def test_reorder_negative_on_hand_stock_422(synthetic_models_dir: Path) -> None:
     with TestClient(create_app(synthetic_models_dir)) as client:
-        resp = client.post("/reorder-recommendation", json={"stock": -5})
+        resp = client.post("/reorder-recommendation", json={"on_hand_stock": -5})
     assert resp.status_code == 422
 
 
@@ -307,14 +312,16 @@ def test_startup_fails_on_hash_mismatch(
     raw[0] ^= 0xFF
     target.write_bytes(bytes(raw))
 
-    with pytest.raises(RuntimeError, match="segmentation_kmeans.joblib"):
-        with TestClient(create_app(tampered_dir)):
-            pass
+    with (
+        pytest.raises(RuntimeError, match="segmentation_kmeans.joblib"),
+        TestClient(create_app(tampered_dir)),
+    ):
+        pass
 
 
 def test_no_learned_policy_in_response(synthetic_models_dir: Path) -> None:
     with TestClient(create_app(synthetic_models_dir)) as client:
-        resp = client.post("/reorder-recommendation", json={"stock": 100})
+        resp = client.post("/reorder-recommendation", json={"on_hand_stock": 100})
     assert resp.status_code == 200
     keys = {k.lower() for k in resp.json()}
     for forbidden in ("q_table", "q_learning", "sarsa", "learned_policy"):

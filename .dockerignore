@@ -13,3 +13,5 @@ tests
 __pycache__
 *.pyc
 .env
+models/q_table_q_learning.npy
+models/q_table_sarsa.npy

@@ -119,7 +119,7 @@ def create_app(models_dir: str | Path = DEFAULT_MODELS_DIR) -> FastAPI:
         S_val = int(reorder_cfg["S"])
         lead_time = int(reorder_cfg.get("lead_time_days", 2))
         policy_fn = sS_policy(s_val, S_val)
-        env_stub = SimpleNamespace(stock=float(payload.stock), pipeline=[])
+        env_stub = SimpleNamespace(stock=float(payload.on_hand_stock), pipeline=[])
         order_qty = int(policy_fn(env_stub))
         return ReorderResponse(
             order_quantity=order_qty,

@@ -129,5 +129,16 @@ This reliability diagram is regenerated from the saved logistic_unweighted pipel
 - Holdout demand shift: higher holdout demand moves random reward from -637 on validation to -1,957 on holdout and (s, S) to -8,380; absolute holdout rewards are not comparable across periods, only within-holdout comparisons are meaningful.
 - Validation benchmark caveat: the random policy is the best policy on validation, so the (s, S) rule is not a strong benchmark on this demand path.
 
+## API (Phase 7)
+- `GET /health`: returns service status, selected model name, artifact SHA-256 hashes, and git commit from the manifest.
+- `POST /predict-repurchase`: predicts 30-day repurchase probability using the saved `unweighted_raw` pipeline and threshold `0.17`.
+- `POST /segment`: transforms the 5 RFM features with the saved scaler and returns the K-Means cluster ID and segment name.
+- `POST /anomaly-score`: computes the Isolation Forest unusual-behavior score and flags scores above the stored 95th-percentile threshold.
+- `POST /reorder-recommendation`: recommends a baseline `(s, S)` order quantity (`s=270`, `S=593`, product `85099B`) from `on_hand_stock`.
+
+Request field `on_hand_stock` is on-hand stock. The (s, S) rule uses inventory position = on-hand stock + in-transit stock, and this endpoint assumes zero in-transit stock. Do not send stock with outstanding orders; doing so will recommend a duplicate order. The rule assumes a 2-day lead time.
+
+Evidence level: weak. The rule is chosen for transparency, not performance; it was not the best policy in Phase 6 validation.
+
 ## Phase 7: serving notes
-- The anomaly flag rate is fixed at 5% by the percentile threshold.
+- The anomaly flag rate is fixed at 5% by the percentile threshold. The flag rate is a property of the threshold, not of the data.
