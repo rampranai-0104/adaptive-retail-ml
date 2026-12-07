@@ -1,5 +1,6 @@
 """FastAPI application serving Phase 4, 5, and 6 frozen artifacts."""
 
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from types import SimpleNamespace
@@ -55,7 +56,8 @@ def create_app(models_dir: str | Path = DEFAULT_MODELS_DIR) -> FastAPI:
             status="ok",
             model_name=str(manifest["selected_model"]),
             artifacts=dict(manifest["artifacts"]),
-            git_commit=str(manifest["commit"]),
+            model_source_commit=str(manifest["commit"]),
+            service_commit=os.environ.get("SERVICE_COMMIT", "unknown"),
         )
 
     @application.post("/predict-repurchase", response_model=PredictResponse)

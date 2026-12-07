@@ -4,6 +4,22 @@ Placeholder.
 ## Project overview
 Placeholder.
 
+## Live demo
+- Service URL: https://adaptive-retail-ml.onrender.com
+- Swagger UI: https://adaptive-retail-ml.onrender.com/docs
+
+Note: Hosted on Render free tier; the first request after inactivity may take up to ~60 seconds while the container wakes.
+
+```bash
+curl https://adaptive-retail-ml.onrender.com/health
+```
+
+```bash
+curl -X POST https://adaptive-retail-ml.onrender.com/reorder-recommendation \
+  -H "Content-Type: application/json" \
+  -d '{"on_hand_stock": 100}'
+```
+
 ## Dataset
 Placeholder.
 

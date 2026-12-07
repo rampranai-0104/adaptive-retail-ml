@@ -64,10 +64,13 @@ class ReorderRequest(BaseModel):
 class HealthResponse(BaseModel):
     """Service health and artifact provenance response."""
 
+    model_config = ConfigDict(extra="forbid")
+
     status: str
     model_name: str
     artifacts: dict[str, str]
-    git_commit: str
+    model_source_commit: str
+    service_commit: str
 
 
 class PredictResponse(BaseModel):

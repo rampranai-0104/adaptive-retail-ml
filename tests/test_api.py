@@ -146,10 +146,13 @@ def synthetic_models_dir(tmp_path: Path) -> Path:
     return models_dir
 
 
-def test_health_reports_hashes(synthetic_models_dir: Path) -> None:
+def test_health_reports_hashes(
+    synthetic_models_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     manifest = json.loads(
         (synthetic_models_dir / "api_manifest.json").read_text(encoding="utf-8")
     )
+    monkeypatch.delenv("SERVICE_COMMIT", raising=False)
     with TestClient(create_app(synthetic_models_dir)) as client:
         resp = client.get("/health")
     assert resp.status_code == 200
@@ -157,7 +160,15 @@ def test_health_reports_hashes(synthetic_models_dir: Path) -> None:
     assert body["status"] == "ok"
     assert body["model_name"] == "unweighted_raw"
     assert body["artifacts"] == manifest["artifacts"]
-    assert body["git_commit"] == manifest["commit"]
+    assert body["model_source_commit"] == manifest["commit"]
+    assert body["service_commit"] == "unknown"
+    assert "git_commit" not in body
+
+    monkeypatch.setenv("SERVICE_COMMIT", "abc1234")
+    with TestClient(create_app(synthetic_models_dir)) as client:
+        resp_env = client.get("/health")
+    assert resp_env.status_code == 200
+    assert resp_env.json()["service_commit"] == "abc1234"
 
 
 def test_predict_valid_200(synthetic_models_dir: Path) -> None:
