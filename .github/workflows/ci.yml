@@ -23,7 +23,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run Ruff lint check
-        run: python -m ruff check src tests
+        run: python -m ruff check src tests dashboard
 
       - name: Run API tests
         run: python -m pytest tests/test_api.py -v
