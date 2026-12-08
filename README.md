@@ -232,6 +232,8 @@ Evidence level: weak. The rule is chosen for transparency, not performance; it w
 
 The drift check compares two training-period snapshots; no production traffic has been monitored, and the retraining trigger is based on predicted-probability and positive-rate drift, with feature drift as a diagnostic.
 
+Model card: docs/MODEL_CARD.md. Architecture: docs/ARCHITECTURE.md.
+
 ## Dashboard
 The Streamlit dashboard (`dashboard/app.py`) calls the live API at https://adaptive-retail-ml.onrender.com and reads stored reports only.
 
