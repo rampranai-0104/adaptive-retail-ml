@@ -17,6 +17,8 @@ Retraining is triggered if any of the following conditions hold:
 ### Why the feature count is not the trigger
 In this project's comparison between the `2011-05-09` and `2011-08-09` snapshots, `tenure_days` drifts by construction because it grows with time, and `return_count` and `return_share` have Spearman `rho` `0.978` on the reference population, so counting them separately double-counts returns.
 
+The trigger counts a duplicate pair once, using the representative feature. In the 2011-05-09 versus 2011-08-09 comparison, return_count is not flagged and return_share is not flagged, so the pair contributes zero to the count. Neither member being flagged means the pair adds nothing; it does not mean returns are stable, since the pair is judged on the representative only.
+
 ## Process
 1. **Strict cutoff isolation:** retrain only on transactions and customer snapshots up to the declared training cutoffs, never using post-cutoff data.
 2. **Leakage verification:** reuse all existing time-window and split leakage tests before accepting any training run.
