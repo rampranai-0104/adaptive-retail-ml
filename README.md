@@ -71,6 +71,20 @@ Reinforcement learning (Phase 6, simulated): the learned policies did not beat t
 
 Phase-specific results, tables, and caveats are in the sections below.
 
+### Figures
+
+![PR-AUC by candidate](reports/figures/phase4_pr_auc.png)
+Validation PR-AUC by candidate. The selected model is unweighted_raw. The best candidate is within 0.01 of it, so the rule keeps the simpler model.
+
+![Reliability diagram](reports/figures/phase4_reliability_unweighted_raw.png)
+Reliability diagram for the selected model, regenerated from the saved pipeline on validation rows. Predicted probabilities overstate observed rates in the middle bands; scores are rankings.
+
+![Segment sizes](reports/figures/segment_sizes.png)
+Segment shares at reference cutoff 2011-08-09, k=2, selected by the pre-registered rule. The two-segment split is the strongest single division, not proof of two customer types.
+
+![PCA projection](reports/figures/pca_2d.png)
+First two principal components of the segmentation features, coloured by segment.
+
 ## Limitations
 - One dataset from one UK retailer, covering about one year; results are not a general claim about retail.
 - Labels are gross: a purchase later reversed inside the 30-day window still counts as a repurchase.
@@ -187,6 +201,17 @@ This reliability diagram is regenerated from the saved logistic_unweighted pipel
 - Holdout demand shift: higher holdout demand moves random reward from -637 on validation to -1,957 on holdout and (s, S) to -8,380; absolute holdout rewards are not comparable across periods, only within-holdout comparisons are meaningful.
 - Validation benchmark caveat: the random policy is the best policy on validation, so the (s, S) rule is not a strong benchmark on this demand path.
 
+### Figures (simulated)
+
+![Training demand](reports/figures/rl_demand_train.png)
+Training daily demand for the chosen product. Simulated replay of one historical path.
+
+![Learning curves](reports/figures/rl_learning_curve.png)
+Learning curves for Q-learning and SARSA, simulated. Shown for transparency; the learners did not beat the (s, S) rule.
+
+![Policy comparison](reports/figures/rl_policy_comparison.png)
+Holdout total reward by policy, simulated. Holdout demand differs from training; compare policies within this window only.
+
 ## API (Phase 7)
 - `GET /health`: returns service status, selected model name, artifact SHA-256 hashes, and git commit from the manifest.
 - `POST /predict-repurchase`: predicts 30-day repurchase probability using the saved `unweighted_raw` pipeline and threshold `0.17`.
@@ -198,7 +223,8 @@ Request field `on_hand_stock` is on-hand stock. The (s, S) rule uses inventory p
 
 Evidence level: weak. The rule is chosen for transparency, not performance; it was not the best policy in Phase 6 validation.
 
-The anomaly flag rate is fixed at 5% by the percentile threshold. The flag rate is a property of the threshold, not of the data.
+## Phase 7: serving notes
+- The anomaly flag rate is fixed at 5% by the percentile threshold. The flag rate is a property of the threshold, not of the data.
 
 ## Monitoring and retraining
 - [Data drift report (2011-05-09 vs 2011-08-09)](reports/drift/drift_2011-05-09_vs_2011-08-09.html)
