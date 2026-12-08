@@ -1,8 +1,8 @@
 # Adaptive Retail Intelligence
-Placeholder.
+A classical machine learning workbench on the UCI Online Retail dataset. It answers three questions with three paradigms: will this customer buy again within 30 days (supervised), what customer segments exist and which behaviour is unusual (unsupervised), and how much stock should be reordered for one product (reinforcement learning, simulated). The project covers the full path from raw data to a deployed API and a dashboard, with each decision recorded in this README.
 
 ## Project overview
-Placeholder.
+The pipeline has five stages. Cleaning separates customer transactions from stock adjustments and flags cancellations, zero prices, and non-product codes. Feature building computes point-in-time customer features at each cutoff date, using only purchases before the cutoff. Labels mark whether a customer buys again within 30 days after the cutoff. Models are trained on the train cutoffs, selected on the validation cutoff, and evaluated once on the test cutoff. Serving exposes the selected models through a FastAPI service, deployed on Render, with a Streamlit dashboard that calls it.
 
 ## Live demo
 - Service URL: https://adaptive-retail-ml.onrender.com
@@ -63,13 +63,53 @@ Data reconciliation: the transactions count and the adjustments count sum to the
 Reversals after the horizon do not affect the label.
 
 ## Results
-Placeholder.
+Supervised (Phase 4): the selected model is logistic regression without class weights (unweighted_raw). On the held-out test cutoff it reaches PR-AUC 0.566832, the same as validation (0.566930). Scores are rankings, not calibrated probabilities; see Phase 4 model notes.
+
+Unsupervised (Phase 5): at the reference cutoff 2011-08-09 (3,197 customers), the pre-registered rule selects k=2, giving 1,909 customers in the lower-spend, single-order segment and 1,288 in the recent high-value repeat segment. The K-Means model reproduces the stored segments exactly (adjusted Rand index 1.0). Isolation Forest and LOF agree on 25 of their top 50 customers.
+
+Reinforcement learning (Phase 6, simulated): the learned policies did not beat the (s, S) rule; random was best on validation. See Phase 6 limitations.
+
+Phase-specific results, tables, and caveats are in the sections below.
 
 ## Limitations
-Placeholder.
+- One dataset from one UK retailer, covering about one year; results are not a general claim about retail.
+- Labels are gross: a purchase later reversed inside the 30-day window still counts as a repurchase.
+- Validation was used for tuning, model choice, and threshold selection, so validation numbers are optimistic; the test split was used once.
+- The 5:1 cost ratio and the simulator costs are assumptions, not measured business costs.
+- The drift check compares two training-period snapshots; no production traffic has been monitored, and there are no live labels.
+- The API has no authentication and runs on a free host that sleeps when idle.
+- The reorder rule assumes zero in-transit stock and a 2-day lead time, and it was not the best policy in Phase 6.
 
 ## How to run
-Placeholder.
+Requirements: Python 3.14, the raw file Online Retail.xlsx at data/raw/.
+
+Setup:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Tests and lint:
+```bash
+python -m ruff check src tests dashboard
+python -m pytest tests/ -v
+```
+
+Pipeline, in order: run the notebooks 01_eda_cleaning, 02_features_split, 03_supervised, 04_unsupervised, 05_rl_inventory, or build the processed files with the code in src/data/io.py. Processed files are verified by SHA-256 against data/processed/manifest.json.
+
+API locally:
+```bash
+uvicorn src.api.app:app --port 8000
+```
+Swagger UI at http://127.0.0.1:8000/docs
+
+Dashboard locally (requires the API running):
+```bash
+API_URL=http://127.0.0.1:8000 streamlit run dashboard/app.py
+```
+
+The live service and dashboard are linked at the top of this README.
 
 ### Jupyter kernel
 The notebooks use a kernel named `adaptive-retail-ml`, installed with:
@@ -158,8 +198,7 @@ Request field `on_hand_stock` is on-hand stock. The (s, S) rule uses inventory p
 
 Evidence level: weak. The rule is chosen for transparency, not performance; it was not the best policy in Phase 6 validation.
 
-## Phase 7: serving notes
-- The anomaly flag rate is fixed at 5% by the percentile threshold. The flag rate is a property of the threshold, not of the data.
+The anomaly flag rate is fixed at 5% by the percentile threshold. The flag rate is a property of the threshold, not of the data.
 
 ## Monitoring and retraining
 - [Data drift report (2011-05-09 vs 2011-08-09)](reports/drift/drift_2011-05-09_vs_2011-08-09.html)
